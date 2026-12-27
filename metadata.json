@@ -1,0 +1,6 @@
+{
+  "name": "TradeDocGen",
+  "description": "Free B2B trade document generator, CBM & landed cost calculators, and practical trade guides for international exporters and importers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
