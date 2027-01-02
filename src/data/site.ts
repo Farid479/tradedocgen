@@ -1,7 +1,16 @@
 export const SITE_CONFIG = {
   name: 'TradeDocGen',
+  legalName: 'TRUE ORGANIX COMPANY LIMITED',
   domain: 'https://tradedocgen.com', // Replace with your production domain
-  email: 'hello@tradedocgen.com',
+  email: 'support@tradedocgen.com',
+  address: {
+    streetAddress: 'Room 303, 3rd Floor, No. 32 Xo Viet Nghe Tinh, Thanh My Tay Ward',
+    addressLocality: 'Ho Chi Minh City',
+    addressCountry: 'VN',
+    countryName: 'Vietnam',
+    formatted:
+      'Room 303, 3rd Floor, No. 32 Xo Viet Nghe Tinh, Thanh My Tay Ward, Ho Chi Minh City, Vietnam',
+  },
   tallyFormUrl: 'https://tally.so/r/LD04QJ',
   tallyEmbedUrl: 'https://tally.so/embed/LD04QJ?alignLeft=1&hideTitle=1&transparentBackground=1',
 };
@@ -16,6 +25,7 @@ export const PRIMARY_NAV_LINKS: NavLinkItem[] = [
   {label: 'CBM Calculator', to: '/cbm-calculator'},
   {label: 'Landed Cost', to: '/landed-cost-calculator'},
   {label: 'Trade Guides', to: '/blog'},
+  {label: 'Pricing', to: '/pricing'},
 ];
 
 export interface BlogCategory {
@@ -57,6 +67,11 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
   },
 ];
 
+export const CATEGORY_SLUG_ALIASES: Record<string, string> = {
+  logistics: 'logistics-shipping',
+  customs: 'customs-hs-codes',
+};
+
 export interface FaqItem {
   id: string;
   question: string;
@@ -96,6 +111,33 @@ export const HOME_FAQS: FaqItem[] = [
   },
 ];
 
+export const PRICING_FAQS: FaqItem[] = [
+  {
+    id: 'pricing-free',
+    question: 'Is TradeDocGen really 100% free ($0/month)?',
+    answer:
+      'Yes. TradeDocGen costs $0/month with no free trial limits, no paid tier required, and no signup or account needed. You can generate unlimited Commercial Invoices, Proforma Invoices, and Packing Lists and use both the CBM and Landed Cost calculators for free.',
+  },
+  {
+    id: 'pricing-watermarks',
+    question: 'Are PDFs watermarked or limited per month?',
+    answer:
+      'No. All exported A4 PDF documents are clean, print-ready, and watermark-free with selectable text, and there is no daily or monthly cap on the number of documents or calculations you create.',
+  },
+  {
+    id: 'pricing-account',
+    question: 'Do I need to create an account or enter a credit card?',
+    answer:
+      'No. TradeDocGen works directly in your web browser without registration, logins, or payment details. Drafts save locally in your browser localStorage so your data stays on your device.',
+  },
+  {
+    id: 'pricing-how-free',
+    question: 'How does TradeDocGen stay free?',
+    answer:
+      'TradeDocGen (operated by TRUE ORGANIX COMPANY LIMITED) is supported by non-intrusive display advertising and optional freight or supply chain finance quote referrals. Core document and calculator tools remain free for everyone.',
+  },
+];
+
 export interface RouteMeta {
   path: string;
   title: string;
@@ -120,6 +162,12 @@ export const ROUTE_META_MAP: Record<string, RouteMeta> = {
     title: 'International Landed Cost Calculator (CIF & FOB) – TradeDocGen',
     description:
       'Estimate total and per-unit import landed cost across any trade corridor including freight, insurance, customs duty, VAT/GST, and local clearance charges.',
+  },
+  '/pricing': {
+    path: '/pricing',
+    title: 'Pricing: 100% Free ($0/month) – TradeDocGen',
+    description:
+      'TradeDocGen is 100% free ($0/month) with no account required for unlimited Commercial Invoices, Proforma Invoices, Packing Lists, CBM calculations, and Landed Cost calculations.',
   },
   '/blog': {
     path: '/blog',

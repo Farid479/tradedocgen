@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {ROUTE_META_MAP, SITE_CONFIG} from '../data/site';
 import {Link, usePageMeta} from '../lib/router';
+import {buildBreadcrumbSchema, StructuredData} from '../lib/seo';
 
 export function ContactPage() {
   const meta = ROUTE_META_MAP['/contact'];
@@ -20,6 +21,13 @@ export function ContactPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <StructuredData
+        id="breadcrumb"
+        data={buildBreadcrumbSchema([
+          {name: 'Home', path: '/'},
+          {name: 'Contact', path: '/contact'},
+        ])}
+      />
       <div className="max-w-2xl">
         <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
           Contact {SITE_CONFIG.name}
@@ -137,17 +145,35 @@ export function ContactPage() {
         <aside className="md:col-span-5 space-y-6">
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-6">
             <h2 className="font-display text-base font-semibold text-slate-900">
-              Direct Email
+              Official Company Details
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              For editorial updates, technical issues, or privacy requests:
-            </p>
-            <a
-              href={`mailto:${SITE_CONFIG.email}`}
-              className="mt-2 inline-block font-mono text-sm font-medium text-slate-900 hover:text-emerald-700"
-            >
-              {SITE_CONFIG.email}
-            </a>
+            <address className="mt-3 not-italic space-y-3 text-sm leading-relaxed text-slate-700">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                  Company Name
+                </p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {SITE_CONFIG.name} (operated by {SITE_CONFIG.legalName})
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                  Support Email
+                </p>
+                <a
+                  href={`mailto:${SITE_CONFIG.email}`}
+                  className="mt-0.5 inline-block font-mono text-sm font-medium text-emerald-700 hover:underline"
+                >
+                  {SITE_CONFIG.email}
+                </a>
+              </div>
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                  Registered Address
+                </p>
+                <p className="mt-0.5 text-slate-700">{SITE_CONFIG.address.formatted}</p>
+              </div>
+            </address>
           </div>
 
           <div className="rounded-lg border border-slate-200 bg-white p-6">

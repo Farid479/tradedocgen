@@ -290,38 +290,89 @@ export function BlogPage({categorySlug}: {categorySlug?: string}) {
         </nav>
       )}
 
-      {/* Empty State (honest when all starter files are marked draft: true) */}
+      {/* Empty State */}
       {filteredArticles.length === 0 && (
-        <div className="mt-10 rounded-lg border border-slate-200 bg-slate-50 p-8 sm:p-10">
-          <div className="max-w-2xl space-y-3">
-            <h2 className="font-display text-xl font-semibold text-slate-900">
-              {query.trim()
-                ? 'No published guides match your search'
-                : activeCategory
-                  ? `No published guides in ${activeCategory.name} yet`
-                  : 'New Trade Guides are currently in draft'}
-            </h2>
-            <p className="text-sm leading-relaxed text-slate-600">
-              {query.trim()
-                ? 'Try clearing your search filter or exploring another trade category below.'
-                : draftCount > 0
-                  ? `${draftCount} sample Markdown guide${
-                      draftCount === 1 ? ' is' : 's are'
-                    } stored in src/content/articles/ with draft: true, so ${
-                      draftCount === 1 ? 'it stays' : 'they stay'
-                    } hidden from public listings. Change draft: false in front matter and redeploy to publish an article.`
-                  : 'Add a Markdown file with front matter to src/content/articles/ and redeploy to publish a new guide.'}
-            </p>
-            {query.trim() && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer"
-              >
-                Clear search
-              </button>
-            )}
+        <div className="mt-10 space-y-8">
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-8 sm:p-10">
+            <div className="max-w-2xl space-y-3">
+              <h2 className="font-display text-xl font-semibold text-slate-900">
+                {query.trim()
+                  ? 'No published guides match your search'
+                  : activeCategory
+                    ? `New ${activeCategory.name} guides coming soon`
+                    : 'New Trade Guides coming soon'}
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600">
+                {query.trim()
+                  ? 'Try clearing your search filter or exploring another trade category below.'
+                  : draftCount > 0
+                    ? 'New guides are currently being reviewed before publication. Browse our latest published guides below in the meantime.'
+                    : 'We are actively expanding this category with practical global trade documentation guides. In the meantime, explore our latest published guides below.'}
+              </p>
+              {query.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer"
+                >
+                  Clear search
+                </button>
+              )}
+            </div>
           </div>
+
+          {!query.trim() && activeCategory && getPublishedArticles().length > 0 && (
+            <section aria-label="Latest published trade guides">
+              <h2 className="font-display text-lg font-semibold text-slate-900">
+                Latest Published Trade Guides
+              </h2>
+              <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {getPublishedArticles().slice(0, 6).map((article) => (
+                  <article
+                    key={article.slug}
+                    className="group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white transition-colors hover:border-slate-400"
+                  >
+                    <Link
+                      to={`/blog/${article.slug}`}
+                      className="overflow-hidden border-b border-slate-200"
+                    >
+                      <ArticleImage
+                        src={article.image}
+                        alt={article.imageAlt}
+                        title={article.title}
+                        className="aspect-[4/3] w-full transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                    </Link>
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                        <Link
+                          to={`/blog/category/${getCategorySlugByName(article.category)}`}
+                          className="font-medium text-emerald-700 hover:underline"
+                        >
+                          {article.category}
+                        </Link>
+                        <span aria-hidden="true">·</span>
+                        <span>{formatArticleDate(article.date)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{article.readingTimeMinutes} min read</span>
+                      </div>
+                      <h3 className="mt-2.5 font-display text-lg font-semibold leading-snug text-slate-900">
+                        <Link
+                          to={`/blog/${article.slug}`}
+                          className="hover:text-emerald-700 transition-colors"
+                        >
+                          {article.title}
+                        </Link>
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-600 line-clamp-3">
+                        {article.description}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
 

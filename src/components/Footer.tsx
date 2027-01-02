@@ -18,6 +18,20 @@ export function Footer() {
               Free B2B document generators, shipment calculators, and practical guides built for
               international exporters, importers, and freight teams.
             </p>
+            <address className="mt-4 not-italic space-y-1.5 text-xs leading-5 text-slate-300 max-w-xs">
+              <p className="font-semibold text-white">
+                {SITE_CONFIG.name} (operated by {SITE_CONFIG.legalName})
+              </p>
+              <p>
+                <a
+                  href={`mailto:${SITE_CONFIG.email}`}
+                  className="text-emerald-400 hover:underline"
+                >
+                  {SITE_CONFIG.email}
+                </a>
+              </p>
+              <p className="text-slate-400">{SITE_CONFIG.address.formatted}</p>
+            </address>
           </div>
 
           <div>
@@ -42,6 +56,14 @@ export function Footer() {
                   className="text-slate-300 hover:text-emerald-400 transition-colors"
                 >
                   Landed Cost Calculator
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/pricing"
+                  className="text-slate-300 hover:text-emerald-400 transition-colors"
+                >
+                  Pricing (100% Free)
                 </Link>
               </li>
               <li>
@@ -118,7 +140,9 @@ export function Footer() {
             compliance with a licensed customs broker, freight forwarder, or qualified advisor.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-400">
-            <p>© {year} {SITE_CONFIG.name}. All rights reserved.</p>
+            <p>
+              © {year} {SITE_CONFIG.name} · Operated by {SITE_CONFIG.legalName}. All rights reserved.
+            </p>
             <p>Browser-local document drafts · No account required</p>
           </div>
         </div>

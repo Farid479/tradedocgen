@@ -15,6 +15,7 @@ import {GetQuotesPage} from './pages/GetQuotesPage';
 import {HomePage} from './pages/HomePage';
 import {LandedCostCalculatorPage} from './pages/LandedCostCalculatorPage';
 import {NotFoundPage} from './pages/NotFoundPage';
+import {PricingPage} from './pages/PricingPage';
 import {PrivacyPolicyPage} from './pages/PrivacyPolicyPage';
 import {ProgrammaticGuidePage} from './pages/ProgrammaticGuidePage';
 import {TermsPage} from './pages/TermsPage';
@@ -29,6 +30,8 @@ function RouteView() {
       return <CbmCalculatorPage />;
     case 'landed-cost':
       return <LandedCostCalculatorPage />;
+    case 'pricing':
+      return <PricingPage />;
     case 'blog':
       return <BlogPage />;
     case 'blog-category':

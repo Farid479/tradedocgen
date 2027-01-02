@@ -3,10 +3,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {build as viteBuild} from 'vite';
 
-const SITE_URL = (process.env.SITE_URL || process.env.APP_URL || 'https://tradedocgen.com').replace(
-  /\/+$/,
-  '',
-);
+const SITE_URL = (process.env.SITE_URL || 'https://tradedocgen.com').replace(/\/+$/, '');
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const SSR_OUT_DIR = path.resolve(process.cwd(), '.prerender-tmp');
 const ARTICLES_DIR = path.resolve(process.cwd(), 'src/content/articles');
@@ -84,6 +81,34 @@ const HOME_FAQS = [
     answer:
       'No. TradeDocGen saves drafts exclusively in your browser localStorage and renders A4 PDF files locally on your device. Sensitive pricing, bank details, and logo files remain inside your browser session.',
   },
+];
+
+const PRICING_FAQS = [
+  {
+    question: 'Is TradeDocGen really 100% free ($0/month)?',
+    answer:
+      'Yes. TradeDocGen costs $0/month with no free trial limits, no paid tier required, and no signup or account needed. You can generate unlimited Commercial Invoices, Proforma Invoices, and Packing Lists and use both the CBM and Landed Cost calculators for free.',
+  },
+  {
+    question: 'Are PDFs watermarked or limited per month?',
+    answer:
+      'No. All exported A4 PDF documents are clean, print-ready, and watermark-free with selectable text, and there is no daily or monthly cap on the number of documents or calculations you create.',
+  },
+  {
+    question: 'Do I need to create an account or enter a credit card?',
+    answer:
+      'No. TradeDocGen works directly in your web browser without registration, logins, or payment details. Drafts save locally in your browser localStorage so your data stays on your device.',
+  },
+  {
+    question: 'How does TradeDocGen stay free?',
+    answer:
+      'TradeDocGen (operated by TRUE ORGANIX COMPANY LIMITED) is supported by non-intrusive display advertising and optional freight or supply chain finance quote referrals. Core document and calculator tools remain free for everyone.',
+  },
+];
+
+const CATEGORY_ALIASES = [
+  {aliasSlug: 'logistics', targetSlug: 'logistics-shipping'},
+  {aliasSlug: 'customs', targetSlug: 'customs-hs-codes'},
 ];
 
 function escapeHtml(value) {
@@ -197,7 +222,22 @@ function orgSchema() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'TradeDocGen',
+    legalName: 'TRUE ORGANIX COMPANY LIMITED',
+    alternateName: 'TradeDocGen (operated by TRUE ORGANIX COMPANY LIMITED)',
     url: SITE_URL,
+    email: 'support@tradedocgen.com',
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: 'support@tradedocgen.com',
+      availableLanguage: 'English',
+    },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Room 303, 3rd Floor, No. 32 Xo Viet Nghe Tinh, Thanh My Tay Ward',
+      addressLocality: 'Ho Chi Minh City',
+      addressCountry: 'VN',
+    },
     description:
       'Free global B2B trade document generator, CBM and landed cost calculators, and practical export-import guides.',
   };
@@ -228,8 +268,24 @@ function faqSchema(faqs) {
   };
 }
 
-function writeRenderedPage({routePath, title, description, schemas = [], ogType = 'website', appHtml}) {
-  const canonicalUrl = `${SITE_URL}${routePath === '/' ? '/' : routePath}`;
+function normalizeRoutePath(routePath) {
+  if (!routePath || routePath === '/') return '/';
+  const cleaned = routePath.replace(/\/+$/, '');
+  return cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
+}
+
+function writeRenderedPage({
+  routePath,
+  canonicalPath,
+  title,
+  description,
+  schemas = [],
+  ogType = 'website',
+  appHtml,
+}) {
+  const normalizedRoutePath = normalizeRoutePath(routePath);
+  const normalizedCanonicalPath = normalizeRoutePath(canonicalPath || normalizedRoutePath);
+  const canonicalUrl = `${SITE_URL}${normalizedCanonicalPath === '/' ? '/' : normalizedCanonicalPath}`;
   let html = BASE_TEMPLATE;
 
   html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtml(title)}</title>`);
@@ -281,9 +337,9 @@ function writeRenderedPage({routePath, title, description, schemas = [], ogType 
   html = html.replace('<div id="root"></div>', () => `<div id="root">${appHtml}</div>`);
 
   const targetFile =
-    routePath === '/'
+    normalizedRoutePath === '/'
       ? TEMPLATE_PATH
-      : path.join(DIST_DIR, routePath.replace(/^\//, ''), 'index.html');
+      : path.join(DIST_DIR, normalizedRoutePath.replace(/^\//, ''), 'index.html');
 
   fs.mkdirSync(path.dirname(targetFile), {recursive: true});
   fs.writeFileSync(targetFile, html, 'utf8');
@@ -330,6 +386,36 @@ async function run() {
       priority: '0.9',
     },
     {
+      routePath: '/pricing',
+      title: 'Pricing: 100% Free ($0/month) – TradeDocGen',
+      description:
+        'TradeDocGen is 100% free ($0/month) with no account required for unlimited Commercial Invoices, Proforma Invoices, Packing Lists, CBM calculations, and Landed Cost calculations.',
+      schemas: [
+        orgSchema(),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: 'TradeDocGen – Free Trade Document Suite',
+          url: `${SITE_URL}/pricing`,
+          applicationCategory: 'BusinessApplication',
+          operatingSystem: 'All',
+          description:
+            '100% free ($0/month) global trade document generator and CBM/Landed Cost calculator suite with no account required.',
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+          },
+        },
+        breadcrumbSchema([
+          {name: 'Home', path: '/'},
+          {name: 'Pricing', path: '/pricing'},
+        ]),
+        faqSchema(PRICING_FAQS),
+      ],
+      priority: '0.9',
+    },
+    {
       routePath: '/blog',
       title: 'Trade Guides – Export, Import, Logistics & Incoterms | TradeDocGen',
       description:
@@ -357,6 +443,24 @@ async function run() {
       ],
       priority: '0.6',
     })),
+    ...CATEGORY_ALIASES.map(({aliasSlug, targetSlug}) => {
+      const cat = CATEGORIES.find((c) => c.slug === targetSlug);
+      return {
+        routePath: `/blog/category/${aliasSlug}`,
+        canonicalPath: `/blog/category/${targetSlug}`,
+        includeInSitemap: false,
+        title: `${cat.name} Guides – TradeDocGen`,
+        description: cat.description,
+        schemas: [
+          orgSchema(),
+          breadcrumbSchema([
+            {name: 'Home', path: '/'},
+            {name: 'Trade Guides', path: '/blog'},
+            {name: cat.name, path: `/blog/category/${targetSlug}`},
+          ]),
+        ],
+      };
+    }),
     {
       routePath: '/get-quotes',
       title: 'Get Freight & Supply Chain Finance Quotes – TradeDocGen',
@@ -495,9 +599,10 @@ async function run() {
   const today = new Date().toISOString().slice(0, 10);
 
   // sitemap.xml
+  const sitemapRoutes = routes.filter((route) => route.includeInSitemap !== false);
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${routes
+${sitemapRoutes
   .map(
     (route) => `  <url>
     <loc>${escapeXml(`${SITE_URL}${route.routePath === '/' ? '/' : route.routePath}`)}</loc>

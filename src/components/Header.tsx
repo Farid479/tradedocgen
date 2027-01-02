@@ -79,7 +79,7 @@ export function Header() {
 
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600"
+          className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-600"
         >
           {PRIMARY_NAV_LINKS.map((item) => {
             const active = isActive(item.to);

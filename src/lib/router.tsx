@@ -1,10 +1,11 @@
 import React, {createContext, useCallback, useContext, useEffect, useMemo, useState} from 'react';
-import {SITE_CONFIG} from '../data/site';
+import {CATEGORY_SLUG_ALIASES, SITE_CONFIG} from '../data/site';
 
 export type RouteMatch =
   | {name: 'home'}
   | {name: 'cbm'}
   | {name: 'landed-cost'}
+  | {name: 'pricing'}
   | {name: 'blog'}
   | {name: 'blog-category'; categorySlug: string}
   | {name: 'blog-article'; slug: string}
@@ -32,6 +33,8 @@ export function matchRoute(pathname: string): RouteMatch {
       return {name: 'cbm'};
     case '/landed-cost-calculator':
       return {name: 'landed-cost'};
+    case '/pricing':
+      return {name: 'pricing'};
     case '/blog':
       return {name: 'blog'};
     case '/get-quotes':
@@ -51,7 +54,8 @@ export function matchRoute(pathname: string): RouteMatch {
 
   const categoryMatch = path.match(/^\/blog\/category\/([^/]+)$/);
   if (categoryMatch) {
-    return {name: 'blog-category', categorySlug: decodeURIComponent(categoryMatch[1])};
+    const rawSlug = decodeURIComponent(categoryMatch[1]);
+    return {name: 'blog-category', categorySlug: CATEGORY_SLUG_ALIASES[rawSlug] || rawSlug};
   }
 
   const articleMatch = path.match(/^\/blog\/([^/]+)$/);

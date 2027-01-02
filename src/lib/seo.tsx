@@ -15,8 +15,22 @@ export function buildOrganizationSchema() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: SITE_CONFIG.name,
+    legalName: SITE_CONFIG.legalName,
+    alternateName: `${SITE_CONFIG.name} (operated by ${SITE_CONFIG.legalName})`,
     url: origin,
     email: SITE_CONFIG.email,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: SITE_CONFIG.email,
+      availableLanguage: 'English',
+    },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: SITE_CONFIG.address.streetAddress,
+      addressLocality: SITE_CONFIG.address.addressLocality,
+      addressCountry: SITE_CONFIG.address.addressCountry,
+    },
     description:
       'Free global B2B trade document generator, CBM and landed cost calculators, and practical export-import guides.',
   };

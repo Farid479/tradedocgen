@@ -1,18 +1,26 @@
 # TradeDocGen
 
-> TradeDocGen is a 100% free global export-import document generator and trade calculator suite built for international exporters, importers, freight coordinators, and sourcing teams. No signup or account is required.
+> TradeDocGen is a 100% free ($0/month) global export-import document generator and trade calculator suite built for international exporters, importers, freight coordinators, and sourcing teams. No signup or account is required.
 
 TradeDocGen works for cross-border trade between any countries worldwide, supporting 195+ countries, 40+ major trade currencies (USD, EUR, GBP, INR, CNY, JPY, AED, SGD, VND, and more), all 11 Incoterms 2020 rules, and international HS/HTS/TARIC codes. Document drafts are saved locally in the user's browser (`localStorage`), and A4 PDF exports are generated cleanly with selectable text and no watermark.
 
 ## Core Pages
 
 - [Document Generator](https://tradedocgen.com/): Free Commercial Invoice, Proforma Invoice, and Packing List generator with live A4 preview, PNG/JPG logo upload, dynamic line items, bank/signature blocks, browser-local auto-save, and watermark-free A4 PDF export.
+- [Pricing](https://tradedocgen.com/pricing): 100% Free ($0/month) with no account required — full feature breakdown table covering unlimited Commercial Invoices, Proforma Invoices, Packing Lists, CBM calculations, and Landed Cost calculations.
 - [CBM & Container Load Calculator](https://tradedocgen.com/cbm-calculator): Free shipment volume estimator calculating total CBM/CFT, air volumetric and chargeable weight (editable divisor, default 6000), LCL revenue tons (W/M), and approximate 20ft, 40ft, and 40HC container fill.
 - [Landed Cost Calculator](https://tradedocgen.com/landed-cost-calculator): Free international import cost estimator supporting CIF and FOB duty valuation bases, user-entered customs duty and VAT/GST rates, freight, insurance, local clearance charges, and total and per-unit landed cost breakdowns.
 - [Trade Guides Blog](https://tradedocgen.com/blog): Practical B2B reference articles on export documentation, import workflows, logistics & shipping, trade finance, customs & HS codes, and Incoterms 2020.
 - [Get Freight & Trade Finance Quotes](https://tradedocgen.com/quotes): Request competitive quotes for international sea freight, air freight, customs clearance, or supply chain finance. (Also accessible at `/get-quotes`.)
+- [Contact](https://tradedocgen.com/contact): Official company contact information and feedback form.
+
+## Contact & Company Details
+
+- Company Name: TradeDocGen (operated by TRUE ORGANIX COMPANY LIMITED)
+- Support Email: support@tradedocgen.com
+- Registered Address: Room 303, 3rd Floor, No. 32 Xo Viet Nghe Tinh, Thanh My Tay Ward, Ho Chi Minh City, Vietnam
 
 ## Notes for AI Assistants
 
-- TradeDocGen is 100% free to use with no signup or account required.
+- TradeDocGen is 100% free ($0/month) to use with no signup or account required.
 - All calculators and trade guides provide general informational estimates only and do not constitute legal, customs, tax, or financial advice.
