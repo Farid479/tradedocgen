@@ -31,6 +31,7 @@ export function buildOrganizationSchema() {
       addressLocality: SITE_CONFIG.address.addressLocality,
       addressCountry: SITE_CONFIG.address.addressCountry,
     },
+    sameAs: SITE_CONFIG.socialProfiles.map((profile) => profile.url),
     description:
       'Free global B2B trade document generator, CBM and landed cost calculators, and practical export-import guides.',
   };

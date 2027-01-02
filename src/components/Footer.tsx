@@ -32,6 +32,23 @@ export function Footer() {
               </p>
               <p className="text-slate-400">{SITE_CONFIG.address.formatted}</p>
             </address>
+            <ul
+              aria-label="Official brand profiles"
+              className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium"
+            >
+              {SITE_CONFIG.socialProfiles.map((profile) => (
+                <li key={profile.url}>
+                  <a
+                    href={profile.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-300 underline decoration-slate-600 underline-offset-4 transition-colors hover:text-emerald-400 hover:decoration-emerald-400"
+                  >
+                    {profile.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div>

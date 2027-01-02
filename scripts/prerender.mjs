@@ -238,6 +238,7 @@ function orgSchema() {
       addressLocality: 'Ho Chi Minh City',
       addressCountry: 'VN',
     },
+    sameAs: ['https://github.com', 'https://linkedin.com'],
     description:
       'Free global B2B trade document generator, CBM and landed cost calculators, and practical export-import guides.',
   };
@@ -314,14 +315,21 @@ function writeRenderedPage({
     () => `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
   );
 
+  // Strip static Organization JSON-LD from base index.html so each pre-rendered page has one canonical copy
+  html = html.replace(
+    /\s*<script\s+type="application\/ld\+json"\s+data-schema-id="organization">[\s\S]*?<\/script>/i,
+    '',
+  );
+
   const schemaScripts = schemas
-    .map(
-      (schema) =>
-        `    <script type="application/ld+json">${JSON.stringify(schema).replace(
-          /</g,
-          '\\u003c',
-        )}</script>`,
-    )
+    .map((schema) => {
+      const idAttr =
+        schema && schema['@type'] === 'Organization' ? ' data-schema-id="organization"' : '';
+      return `    <script type="application/ld+json"${idAttr}>${JSON.stringify(schema).replace(
+        /</g,
+        '\\u003c',
+      )}</script>`;
+    })
     .join('\n');
 
   const headInject = [

@@ -13,6 +13,11 @@ export const SITE_CONFIG = {
   },
   tallyFormUrl: 'https://tally.so/r/LD04QJ',
   tallyEmbedUrl: 'https://tally.so/embed/LD04QJ?alignLeft=1&hideTitle=1&transparentBackground=1',
+  // Replace with your exact live brand profile URLs when published
+  socialProfiles: [
+    {label: 'GitHub', url: 'https://github.com'},
+    {label: 'LinkedIn', url: 'https://linkedin.com'},
+  ],
 };
 
 export interface NavLinkItem {
