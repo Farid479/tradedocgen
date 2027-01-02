@@ -1,5 +1,6 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {ArrowRight, ExternalLink, Share2} from 'lucide-react';
+import {SITE_CONFIG} from '../data/site';
 import {AdSlot} from '../components/AdSlot';
 import {ArticleImage} from '../components/ArticleImage';
 import {FaqAccordion} from '../components/FaqAccordion';
@@ -67,10 +68,13 @@ export function BlogArticlePage({slug}: {slug: string}) {
 
   const categorySlug = getCategorySlugByName(article.category);
   const related = getRelatedArticles(article, 3);
-  const shareUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/blog/${article.slug}`
-      : `https://tradedocgen.com/blog/${article.slug}`;
+  const [origin, setOrigin] = useState(SITE_CONFIG.domain);
+  useEffect(() => {
+    if (window.location?.origin) {
+      setOrigin(window.location.origin);
+    }
+  }, []);
+  const shareUrl = `${origin}/blog/${article.slug}`;
   const linkedInShare = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
     shareUrl,
   )}`;

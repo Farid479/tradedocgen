@@ -65,6 +65,12 @@ export interface FaqItem {
 
 export const HOME_FAQS: FaqItem[] = [
   {
+    id: 'tradedocgen-cost',
+    question: 'How much does TradeDocGen cost?',
+    answer:
+      'TradeDocGen is 100% free to use with no signup or account required. You can generate unlimited Commercial Invoices, Proforma Invoices, and Packing Lists and use our CBM and Landed Cost calculators at no cost.',
+  },
+  {
     id: 'commercial-vs-proforma',
     question: 'What is the difference between a Commercial Invoice and a Proforma Invoice?',
     answer:

@@ -52,9 +52,15 @@ function RouteView() {
   }
 }
 
-export default function App() {
+export default function App({
+  initialPath,
+  initialSearch,
+}: {
+  initialPath?: string;
+  initialSearch?: string;
+} = {}) {
   return (
-    <RouterProvider>
+    <RouterProvider initialPath={initialPath} initialSearch={initialSearch}>
       <Layout>
         <RouteView />
       </Layout>

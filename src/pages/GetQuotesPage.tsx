@@ -78,8 +78,12 @@ export function GetQuotesPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [submitted, setSubmitted] = useState(false);
+  const [prefill, setPrefill] = useState<Record<string, string | undefined>>({});
 
-  const prefill = useMemo(() => readDraftPrefill(), []);
+  useEffect(() => {
+    setPrefill(readDraftPrefill());
+  }, []);
+
   const embedUrl = useMemo(() => buildTallyEmbedUrl(prefill), [prefill]);
   const hasPrefill = Boolean(prefill.commodity || prefill.route || prefill.cargo_value);
 

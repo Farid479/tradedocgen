@@ -35,6 +35,7 @@ export function matchRoute(pathname: string): RouteMatch {
     case '/blog':
       return {name: 'blog'};
     case '/get-quotes':
+    case '/quotes':
       return {name: 'get-quotes'};
     case '/about':
       return {name: 'about'};
@@ -75,11 +76,27 @@ interface RouterContextValue {
 
 const RouterContext = createContext<RouterContextValue | null>(null);
 
-export function RouterProvider({children}: {children: React.ReactNode}) {
-  const [locationState, setLocationState] = useState<{pathname: string; search: string}>(() => ({
-    pathname: normalizePath(window.location.pathname),
-    search: window.location.search,
-  }));
+export function RouterProvider({
+  children,
+  initialPath,
+  initialSearch = '',
+}: {
+  children: React.ReactNode;
+  initialPath?: string;
+  initialSearch?: string;
+}) {
+  const [locationState, setLocationState] = useState<{pathname: string; search: string}>(() => {
+    if (initialPath !== undefined) {
+      return {pathname: normalizePath(initialPath), search: initialSearch};
+    }
+    if (typeof window !== 'undefined') {
+      return {
+        pathname: normalizePath(window.location.pathname),
+        search: window.location.search,
+      };
+    }
+    return {pathname: '/', search: ''};
+  });
 
   useEffect(() => {
     const handlePopState = () => {

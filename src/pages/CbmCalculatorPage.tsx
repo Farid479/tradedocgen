@@ -78,7 +78,15 @@ export function CbmCalculatorPage() {
   const [dimUnit, setDimUnit] = useState<DimensionUnit>('cm');
   const [airDivisor, setAirDivisor] = useState<number | ''>(6000);
   const [rows, setRows] = useState<CartonRow[]>([
-    makeRow({label: 'Standard Carton', length: 60, width: 40, height: 40, count: 20, weightKg: 18}),
+    makeRow({
+      id: 'cbm-row-initial',
+      label: 'Standard Carton',
+      length: 60,
+      width: 40,
+      height: 40,
+      count: 20,
+      weightKg: 18,
+    }),
   ]);
 
   const updateRow = <K extends keyof CartonRow>(id: string, field: K, value: CartonRow[K]) => {

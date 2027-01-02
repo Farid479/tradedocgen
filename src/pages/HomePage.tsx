@@ -13,6 +13,7 @@ import {
   createEmptyDraft,
   DRAFT_STORAGE_KEY,
   getDocumentLabel,
+  getTodayIso,
   type DocTab,
   type TradeDocumentDraft,
 } from '../types/tradeDocument';
@@ -79,19 +80,48 @@ export function HomePage() {
   usePageMeta(meta.title, meta.description, meta.path);
 
   const [activeTab, setActiveTab] = useState<DocTab>('commercial-invoice');
-  const [draft, setDraft] = useState<TradeDocumentDraft>(() => loadInitialDraft());
+  const [draft, setDraft] = useState<TradeDocumentDraft>(() =>
+    createEmptyDraft({deterministic: true}),
+  );
+  const [hydrated, setHydrated] = useState(false);
   const [lastSavedLabel, setLastSavedLabel] = useState<string | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  const isFirstRenderRef = useRef(true);
+  const skipNextAutoSaveRef = useRef(true);
   const {openQuoteModal} = useQuoteModal();
 
   const totals = useMemo(() => calculateDocumentTotals(draft), [draft]);
 
+  // Restore saved localStorage draft and set local issue date after hydration
+  useEffect(() => {
+    const saved = loadInitialDraft();
+    const hasLocalDraft = (() => {
+      try {
+        return Boolean(window.localStorage.getItem(DRAFT_STORAGE_KEY));
+      } catch {
+        return false;
+      }
+    })();
+    if (hasLocalDraft) {
+      setDraft(saved);
+    } else {
+      setDraft((prev) => ({
+        ...prev,
+        shipment: {
+          ...prev.shipment,
+          issueDate: prev.shipment.issueDate || getTodayIso(),
+        },
+      }));
+    }
+    skipNextAutoSaveRef.current = true;
+    setHydrated(true);
+  }, []);
+
   // Auto-save draft to localStorage (debounced)
   useEffect(() => {
-    if (isFirstRenderRef.current) {
-      isFirstRenderRef.current = false;
+    if (!hydrated) return;
+    if (skipNextAutoSaveRef.current) {
+      skipNextAutoSaveRef.current = false;
       return;
     }
     const timer = window.setTimeout(() => {
@@ -104,7 +134,7 @@ export function HomePage() {
       }
     }, 400);
     return () => window.clearTimeout(timer);
-  }, [draft]);
+  }, [draft, hydrated]);
 
   const handleManualSave = () => {
     const result = saveDraftToStorage(draft);

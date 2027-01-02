@@ -1,11 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {build as viteBuild} from 'vite';
 
 const SITE_URL = (process.env.SITE_URL || process.env.APP_URL || 'https://tradedocgen.com').replace(
   /\/+$/,
   '',
 );
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
+const SSR_OUT_DIR = path.resolve(process.cwd(), '.prerender-tmp');
 const ARTICLES_DIR = path.resolve(process.cwd(), 'src/content/articles');
 const TEMPLATE_PATH = path.join(DIST_DIR, 'index.html');
 
@@ -56,6 +59,11 @@ const CATEGORIES = [
 ];
 
 const HOME_FAQS = [
+  {
+    question: 'How much does TradeDocGen cost?',
+    answer:
+      'TradeDocGen is 100% free to use with no signup or account required. You can generate unlimited Commercial Invoices, Proforma Invoices, and Packing Lists and use our CBM and Landed Cost calculators at no cost.',
+  },
   {
     question: 'What is the difference between a Commercial Invoice and a Proforma Invoice?',
     answer:
@@ -145,12 +153,11 @@ function parseArticleFile(raw) {
     }
 
     if (key === 'sources' && rest === '') {
-      const sources = [];
       i++;
       while (i < lines.length && /^\s+/.test(lines[i])) {
         i++;
       }
-      data.sources = sources;
+      data.sources = [];
       continue;
     }
 
@@ -183,28 +190,6 @@ function getPublishedArticles() {
     .map((file) => parseArticleFile(fs.readFileSync(path.join(ARTICLES_DIR, file), 'utf8')))
     .filter((article) => article && article.slug && !article.draft)
     .sort((a, b) => b.date.localeCompare(a.date));
-}
-
-function markdownToSimpleHtml(markdown) {
-  return markdown
-    .split(/\n{2,}/)
-    .map((chunk) => {
-      const trimmed = chunk.trim();
-      if (!trimmed) return '';
-      if (trimmed.startsWith('## ')) return `<h2>${escapeHtml(trimmed.slice(3))}</h2>`;
-      if (trimmed.startsWith('### ')) return `<h3>${escapeHtml(trimmed.slice(4))}</h3>`;
-      if (trimmed.startsWith('- ')) {
-        const items = trimmed
-          .split('\n')
-          .map((line) => `<li>${escapeHtml(line.replace(/^[-*]\s+/, ''))}</li>`)
-          .join('');
-        return `<ul>${items}</ul>`;
-      }
-      if (trimmed.startsWith('|')) return '';
-      return `<p>${escapeHtml(trimmed.replace(/\*\*/g, ''))}</p>`;
-    })
-    .filter(Boolean)
-    .join('\n');
 }
 
 function orgSchema() {
@@ -243,34 +228,34 @@ function faqSchema(faqs) {
   };
 }
 
-function renderPage({routePath, title, description, schemas = [], ogType = 'website', bodyHtml}) {
+function writeRenderedPage({routePath, title, description, schemas = [], ogType = 'website', appHtml}) {
   const canonicalUrl = `${SITE_URL}${routePath === '/' ? '/' : routePath}`;
   let html = BASE_TEMPLATE;
 
-  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtml(title)}</title>`);
   html = html.replace(
     /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-    `<meta name="description" content="${escapeHtml(description)}" />`,
+    () => `<meta name="description" content="${escapeHtml(description)}" />`,
   );
   html = html.replace(
     /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
-    `<meta property="og:title" content="${escapeHtml(title)}" />`,
+    () => `<meta property="og:title" content="${escapeHtml(title)}" />`,
   );
   html = html.replace(
     /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
-    `<meta property="og:description" content="${escapeHtml(description)}" />`,
+    () => `<meta property="og:description" content="${escapeHtml(description)}" />`,
   );
   html = html.replace(
     /<meta\s+property="og:type"\s+content="[^"]*"\s*\/>/,
-    `<meta property="og:type" content="${escapeHtml(ogType)}" />`,
+    () => `<meta property="og:type" content="${escapeHtml(ogType)}" />`,
   );
   html = html.replace(
     /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
-    `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+    () => `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
   );
   html = html.replace(
     /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
-    `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
+    () => `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
   );
 
   const schemaScripts = schemas
@@ -291,8 +276,9 @@ function renderPage({routePath, title, description, schemas = [], ogType = 'webs
     .filter(Boolean)
     .join('\n');
 
-  html = html.replace('</head>', `${headInject}\n  </head>`);
-  html = html.replace('<div id="root"></div>', `<div id="root">${bodyHtml}</div>`);
+  html = html.replace('</head>', () => `${headInject}\n  </head>`);
+  // Use a replacer function so currency '$' signs inside rendered HTML are never treated as regex tokens
+  html = html.replace('<div id="root"></div>', () => `<div id="root">${appHtml}</div>`);
 
   const targetFile =
     routePath === '/'
@@ -303,215 +289,213 @@ function renderPage({routePath, title, description, schemas = [], ogType = 'webs
   fs.writeFileSync(targetFile, html, 'utf8');
 }
 
-const staticNav = `<header><nav><a href="/">TradeDocGen</a> · <a href="/">Document Generator</a> · <a href="/cbm-calculator">CBM Calculator</a> · <a href="/landed-cost-calculator">Landed Cost Calculator</a> · <a href="/blog">Trade Guides</a> · <a href="/get-quotes">Get Quotes</a></nav></header>`;
-const staticFooter = `<footer><p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy-policy">Privacy Policy</a> · <a href="/terms">Terms</a></p><p>Disclaimer: TradeDocGen tools, calculators, and articles are general information only and not legal, customs, tax, or financial advice.</p></footer>`;
+async function run() {
+  const publishedArticles = getPublishedArticles();
 
-const publishedArticles = getPublishedArticles();
-
-const routes = [
-  {
-    routePath: '/',
-    title: 'TradeDocGen – Global Trade Document Generator & Free Export-Import Tools',
-    description:
-      'Generate Commercial Invoices, Proforma Invoices, and Packing Lists for export-import trade between any countries worldwide. Supports global currencies, Incoterms 2020, and international HS codes.',
-    schemas: [orgSchema(), faqSchema(HOME_FAQS)],
-    bodyHtml: `${staticNav}<main><h1>Global Trade Document Generator</h1><p>Create print-ready A4 Commercial Invoices, Proforma Invoices, and Packing Lists for export-import trade between any countries worldwide. Supports global currencies, Incoterms 2020, and international HS codes.</p><h2>Frequently Asked Questions</h2>${HOME_FAQS.map(
-      (f) => `<h3>${escapeHtml(f.question)}</h3><p>${escapeHtml(f.answer)}</p>`,
-    ).join('')}</main>${staticFooter}`,
-    priority: '1.0',
-  },
-  {
-    routePath: '/cbm-calculator',
-    title: 'Global CBM & Container Load Calculator – TradeDocGen',
-    description:
-      'Calculate shipment CBM, air volumetric and chargeable weight, and estimated 20ft, 40ft, and 40HC container fill for international trade routes worldwide.',
-    schemas: [
-      orgSchema(),
-      breadcrumbSchema([
-        {name: 'Home', path: '/'},
-        {name: 'CBM Calculator', path: '/cbm-calculator'},
-      ]),
-    ],
-    bodyHtml: `${staticNav}<main><h1>CBM &amp; Container Load Calculator</h1><p>Calculate shipment CBM, air volumetric and chargeable weight (default divisor 6000), and estimated 20ft, 40ft, and 40HC container fill. All figures are planning estimates.</p></main>${staticFooter}`,
-    priority: '0.9',
-  },
-  {
-    routePath: '/landed-cost-calculator',
-    title: 'International Landed Cost Calculator (CIF & FOB) – TradeDocGen',
-    description:
-      'Estimate total and per-unit import landed cost across any trade corridor including freight, insurance, customs duty, VAT/GST, and local clearance charges.',
-    schemas: [
-      orgSchema(),
-      breadcrumbSchema([
-        {name: 'Home', path: '/'},
-        {name: 'Landed Cost Calculator', path: '/landed-cost-calculator'},
-      ]),
-    ],
-    bodyHtml: `${staticNav}<main><h1>Landed Cost Calculator</h1><p>Estimate total and per-unit import landed cost across goods value, freight, insurance, customs duty, VAT/GST, and local clearance charges using either a CIF or FOB duty basis.</p></main>${staticFooter}`,
-    priority: '0.9',
-  },
-  {
-    routePath: '/blog',
-    title: 'Trade Guides – Export, Import, Logistics & Incoterms | TradeDocGen',
-    description:
-      'Practical B2B guides on export documentation, CBM calculations, Incoterms 2020, HS codes, customs clearance, and international trade finance.',
-    schemas: [
-      orgSchema(),
-      breadcrumbSchema([
-        {name: 'Home', path: '/'},
-        {name: 'Trade Guides', path: '/blog'},
-      ]),
-    ],
-    bodyHtml: `${staticNav}<main><h1>Trade Guides</h1><p>Practical reference guides for international exporters, importers, freight coordinators, and trade finance teams worldwide.</p><ul>${CATEGORIES.map(
-      (cat) => `<li><a href="/blog/category/${cat.slug}">${escapeHtml(cat.name)}</a></li>`,
-    ).join('')}</ul></main>${staticFooter}`,
-    priority: '0.8',
-  },
-  ...CATEGORIES.map((cat) => ({
-    routePath: `/blog/category/${cat.slug}`,
-    title: `${cat.name} Guides – TradeDocGen`,
-    description: cat.description,
-    schemas: [
-      orgSchema(),
-      breadcrumbSchema([
-        {name: 'Home', path: '/'},
-        {name: 'Trade Guides', path: '/blog'},
-        {name: cat.name, path: `/blog/category/${cat.slug}`},
-      ]),
-    ],
-    bodyHtml: `${staticNav}<main><h1>${escapeHtml(cat.name)}</h1><p>${escapeHtml(
-      cat.description,
-    )}</p></main>${staticFooter}`,
-    priority: '0.6',
-  })),
-  {
-    routePath: '/get-quotes',
-    title: 'Get Freight & Supply Chain Finance Quotes – TradeDocGen',
-    description:
-      'Request competitive sea freight, air freight, customs clearance, or trade finance quotes tailored to your export or import shipment.',
-    schemas: [
-      orgSchema(),
-      breadcrumbSchema([
-        {name: 'Home', path: '/'},
-        {name: 'Get Quotes', path: '/get-quotes'},
-      ]),
-    ],
-    bodyHtml: `${staticNav}<main><h1>Need Competitive Freight Rates or Supply Chain Finance for This Shipment?</h1><p>Share your commodity, route, and approximate cargo value to request quotes for sea freight, air freight, customs clearance, or supply chain finance.</p></main>${staticFooter}`,
-    priority: '0.8',
-  },
-  {
-    routePath: '/about',
-    title: 'About TradeDocGen – Practical Tools for Global Trade Teams',
-    description:
-      'Learn why TradeDocGen builds free, browser-based trade document generators, freight calculators, and plain-language export-import guides.',
-    schemas: [
-      orgSchema(),
-      breadcrumbSchema([
-        {name: 'Home', path: '/'},
-        {name: 'About', path: '/about'},
-      ]),
-    ],
-    bodyHtml: `${staticNav}<main><h1>About TradeDocGen</h1><p>TradeDocGen provides free, privacy-first document generators, freight calculators, and practical guides for exporters and importers worldwide.</p></main>${staticFooter}`,
-    priority: '0.5',
-  },
-  {
-    routePath: '/contact',
-    title: 'Contact TradeDocGen',
-    description:
-      'Reach the TradeDocGen team for feedback, documentation suggestions, content corrections, or partnership inquiries.',
-    schemas: [
-      orgSchema(),
-      breadcrumbSchema([
-        {name: 'Home', path: '/'},
-        {name: 'Contact', path: '/contact'},
-      ]),
-    ],
-    bodyHtml: `${staticNav}<main><h1>Contact TradeDocGen</h1><p>Reach out for feedback, template suggestions, guide corrections, or partnerships.</p></main>${staticFooter}`,
-    priority: '0.5',
-  },
-  {
-    routePath: '/privacy-policy',
-    title: 'Privacy Policy – TradeDocGen',
-    description:
-      'Read how TradeDocGen handles browser localStorage drafts, cookies, Google AdSense advertising, Tally.so inquiry forms, and analytics.',
-    schemas: [
-      orgSchema(),
-      breadcrumbSchema([
-        {name: 'Home', path: '/'},
-        {name: 'Privacy Policy', path: '/privacy-policy'},
-      ]),
-    ],
-    bodyHtml: `${staticNav}<main><h1>Privacy Policy</h1><p>TradeDocGen stores document drafts locally in your browser localStorage. Covers cookies, Google AdSense, Tally.so form submissions, and analytics.</p></main>${staticFooter}`,
-    priority: '0.4',
-  },
-  {
-    routePath: '/terms',
-    title: 'Terms of Service – TradeDocGen',
-    description:
-      'Terms of use and informational disclaimer for TradeDocGen document templates, calculators, and trade guides.',
-    schemas: [
-      orgSchema(),
-      breadcrumbSchema([
-        {name: 'Home', path: '/'},
-        {name: 'Terms', path: '/terms'},
-      ]),
-    ],
-    bodyHtml: `${staticNav}<main><h1>Terms of Service</h1><p>TradeDocGen tools, calculators, and Trade Guides provide general informational content only and do not constitute legal, customs, tax, or financial advice.</p></main>${staticFooter}`,
-    priority: '0.4',
-  },
-];
-
-for (const article of publishedArticles) {
-  const catSlug =
-    CATEGORIES.find((c) => c.name.toLowerCase() === article.category.toLowerCase())?.slug ||
-    'export';
-  const articleSchemas = [
-    orgSchema(),
+  const routes = [
     {
-      '@context': 'https://schema.org',
-      '@type': 'Article',
-      headline: article.title,
-      description: article.description,
-      image: article.image ? [`${SITE_URL}${article.image}`] : undefined,
-      datePublished: article.date,
-      dateModified: article.updated,
-      author: {'@type': 'Organization', name: article.author},
-      publisher: {'@type': 'Organization', name: 'TradeDocGen', url: SITE_URL},
-      mainEntityOfPage: {'@type': 'WebPage', '@id': `${SITE_URL}/blog/${article.slug}`},
+      routePath: '/',
+      title: 'TradeDocGen – Global Trade Document Generator & Free Export-Import Tools',
+      description:
+        'Generate Commercial Invoices, Proforma Invoices, and Packing Lists for export-import trade between any countries worldwide. Supports global currencies, Incoterms 2020, and international HS codes.',
+      schemas: [orgSchema(), faqSchema(HOME_FAQS)],
+      priority: '1.0',
     },
-    breadcrumbSchema([
-      {name: 'Home', path: '/'},
-      {name: 'Trade Guides', path: '/blog'},
-      {name: article.category, path: `/blog/category/${catSlug}`},
-      {name: article.title, path: `/blog/${article.slug}`},
-    ]),
+    {
+      routePath: '/cbm-calculator',
+      title: 'Global CBM & Container Load Calculator – TradeDocGen',
+      description:
+        'Calculate shipment CBM, air volumetric and chargeable weight, and estimated 20ft, 40ft, and 40HC container fill for international trade routes worldwide.',
+      schemas: [
+        orgSchema(),
+        breadcrumbSchema([
+          {name: 'Home', path: '/'},
+          {name: 'CBM Calculator', path: '/cbm-calculator'},
+        ]),
+      ],
+      priority: '0.9',
+    },
+    {
+      routePath: '/landed-cost-calculator',
+      title: 'International Landed Cost Calculator (CIF & FOB) – TradeDocGen',
+      description:
+        'Estimate total and per-unit import landed cost across any trade corridor including freight, insurance, customs duty, VAT/GST, and local clearance charges.',
+      schemas: [
+        orgSchema(),
+        breadcrumbSchema([
+          {name: 'Home', path: '/'},
+          {name: 'Landed Cost Calculator', path: '/landed-cost-calculator'},
+        ]),
+      ],
+      priority: '0.9',
+    },
+    {
+      routePath: '/blog',
+      title: 'Trade Guides – Export, Import, Logistics & Incoterms | TradeDocGen',
+      description:
+        'Practical B2B guides on export documentation, CBM calculations, Incoterms 2020, HS codes, customs clearance, and international trade finance.',
+      schemas: [
+        orgSchema(),
+        breadcrumbSchema([
+          {name: 'Home', path: '/'},
+          {name: 'Trade Guides', path: '/blog'},
+        ]),
+      ],
+      priority: '0.8',
+    },
+    ...CATEGORIES.map((cat) => ({
+      routePath: `/blog/category/${cat.slug}`,
+      title: `${cat.name} Guides – TradeDocGen`,
+      description: cat.description,
+      schemas: [
+        orgSchema(),
+        breadcrumbSchema([
+          {name: 'Home', path: '/'},
+          {name: 'Trade Guides', path: '/blog'},
+          {name: cat.name, path: `/blog/category/${cat.slug}`},
+        ]),
+      ],
+      priority: '0.6',
+    })),
+    {
+      routePath: '/get-quotes',
+      title: 'Get Freight & Supply Chain Finance Quotes – TradeDocGen',
+      description:
+        'Request competitive sea freight, air freight, customs clearance, or trade finance quotes tailored to your export or import shipment.',
+      schemas: [
+        orgSchema(),
+        breadcrumbSchema([
+          {name: 'Home', path: '/'},
+          {name: 'Get Quotes', path: '/get-quotes'},
+        ]),
+      ],
+      priority: '0.8',
+    },
+    {
+      routePath: '/about',
+      title: 'About TradeDocGen – Practical Tools for Global Trade Teams',
+      description:
+        'Learn why TradeDocGen builds free, browser-based trade document generators, freight calculators, and plain-language export-import guides.',
+      schemas: [
+        orgSchema(),
+        breadcrumbSchema([
+          {name: 'Home', path: '/'},
+          {name: 'About', path: '/about'},
+        ]),
+      ],
+      priority: '0.5',
+    },
+    {
+      routePath: '/contact',
+      title: 'Contact TradeDocGen',
+      description:
+        'Reach the TradeDocGen team for feedback, documentation suggestions, content corrections, or partnership inquiries.',
+      schemas: [
+        orgSchema(),
+        breadcrumbSchema([
+          {name: 'Home', path: '/'},
+          {name: 'Contact', path: '/contact'},
+        ]),
+      ],
+      priority: '0.5',
+    },
+    {
+      routePath: '/privacy-policy',
+      title: 'Privacy Policy – TradeDocGen',
+      description:
+        'Read how TradeDocGen handles browser localStorage drafts, cookies, Google AdSense advertising, Tally.so inquiry forms, and analytics.',
+      schemas: [
+        orgSchema(),
+        breadcrumbSchema([
+          {name: 'Home', path: '/'},
+          {name: 'Privacy Policy', path: '/privacy-policy'},
+        ]),
+      ],
+      priority: '0.4',
+    },
+    {
+      routePath: '/terms',
+      title: 'Terms of Service – TradeDocGen',
+      description:
+        'Terms of use and informational disclaimer for TradeDocGen document templates, calculators, and trade guides.',
+      schemas: [
+        orgSchema(),
+        breadcrumbSchema([
+          {name: 'Home', path: '/'},
+          {name: 'Terms', path: '/terms'},
+        ]),
+      ],
+      priority: '0.4',
+    },
   ];
-  if (article.faqs.length > 0) {
-    articleSchemas.push(faqSchema(article.faqs));
+
+  for (const article of publishedArticles) {
+    const catSlug =
+      CATEGORIES.find((c) => c.name.toLowerCase() === article.category.toLowerCase())?.slug ||
+      'export';
+    const articleSchemas = [
+      orgSchema(),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: article.title,
+        description: article.description,
+        image: article.image ? [`${SITE_URL}${article.image}`] : undefined,
+        datePublished: article.date,
+        dateModified: article.updated,
+        author: {'@type': 'Organization', name: article.author},
+        publisher: {'@type': 'Organization', name: 'TradeDocGen', url: SITE_URL},
+        mainEntityOfPage: {'@type': 'WebPage', '@id': `${SITE_URL}/blog/${article.slug}`},
+      },
+      breadcrumbSchema([
+        {name: 'Home', path: '/'},
+        {name: 'Trade Guides', path: '/blog'},
+        {name: article.category, path: `/blog/category/${catSlug}`},
+        {name: article.title, path: `/blog/${article.slug}`},
+      ]),
+    ];
+    if (article.faqs.length > 0) {
+      articleSchemas.push(faqSchema(article.faqs));
+    }
+
+    routes.push({
+      routePath: `/blog/${article.slug}`,
+      title: `${article.title} – TradeDocGen`,
+      description: article.description,
+      ogType: 'article',
+      schemas: articleSchemas,
+      priority: '0.7',
+      lastmod: article.updated,
+    });
   }
 
-  routes.push({
-    routePath: `/blog/${article.slug}`,
-    title: `${article.title} – TradeDocGen`,
-    description: article.description,
-    ogType: 'article',
-    schemas: articleSchemas,
-    bodyHtml: `${staticNav}<main><article><h1>${escapeHtml(article.title)}</h1><p>${escapeHtml(
-      article.description,
-    )}</p>${markdownToSimpleHtml(article.body)}</article></main>${staticFooter}`,
-    priority: '0.7',
-    lastmod: article.updated,
-  });
-}
+  // Compile SSR bundle with Vite and render every route with React renderToString
+  try {
+    await viteBuild({
+      logLevel: 'silent',
+      build: {
+        ssr: 'src/entry-server.tsx',
+        outDir: SSR_OUT_DIR,
+        emptyOutDir: true,
+        copyPublicDir: false,
+      },
+    });
 
-for (const route of routes) {
-  renderPage(route);
-}
+    const serverEntryPath = path.join(SSR_OUT_DIR, 'entry-server.js');
+    const {renderRoute} = await import(pathToFileURL(serverEntryPath).href);
 
-const today = new Date().toISOString().slice(0, 10);
+    for (const route of routes) {
+      const appHtml = renderRoute(route.routePath);
+      writeRenderedPage({...route, appHtml});
+    }
+  } finally {
+    fs.rmSync(SSR_OUT_DIR, {recursive: true, force: true});
+  }
 
-// sitemap.xml
-const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+  const today = new Date().toISOString().slice(0, 10);
+
+  // sitemap.xml
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${routes
   .map(
@@ -524,30 +508,30 @@ ${routes
   .join('\n')}
 </urlset>
 `;
-fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
 
-// robots.txt
-const robotsTxt = `User-agent: *
+  // robots.txt
+  const robotsTxt = `User-agent: *
 Allow: /
 
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
-fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), robotsTxt, 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, 'robots.txt'), robotsTxt, 'utf8');
 
-// rss.xml
-const rssItems = publishedArticles
-  .map(
-    (article) => `    <item>
+  // rss.xml
+  const rssItems = publishedArticles
+    .map(
+      (article) => `    <item>
       <title>${escapeXml(article.title)}</title>
       <link>${escapeXml(`${SITE_URL}/blog/${article.slug}`)}</link>
       <guid>${escapeXml(`${SITE_URL}/blog/${article.slug}`)}</guid>
       <description>${escapeXml(article.description)}</description>
       <pubDate>${new Date(`${article.date}T00:00:00Z`).toUTCString()}</pubDate>
     </item>`,
-  )
-  .join('\n');
+    )
+    .join('\n');
 
-const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
+  const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
     <title>TradeDocGen Trade Guides</title>
@@ -559,8 +543,14 @@ ${rssItems}
   </channel>
 </rss>
 `;
-fs.writeFileSync(path.join(DIST_DIR, 'rss.xml'), rssXml, 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, 'rss.xml'), rssXml, 'utf8');
 
-console.log(
-  `prerender: generated ${routes.length} static HTML pages, sitemap.xml, robots.txt, and rss.xml (${publishedArticles.length} published article(s)).`,
-);
+  console.log(
+    `prerender: SSR-rendered ${routes.length} static HTML pages, sitemap.xml, robots.txt, and rss.xml (${publishedArticles.length} published article(s)).`,
+  );
+}
+
+run().catch((err) => {
+  console.error('prerender failed:', err);
+  process.exit(1);
+});

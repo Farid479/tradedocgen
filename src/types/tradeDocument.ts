@@ -87,9 +87,9 @@ export function generateDocNumber(prefix: 'CI' | 'PI' | 'PL'): string {
   return `${prefix}-${year}-001`;
 }
 
-export function createEmptyLineItem(): LineItem {
+export function createEmptyLineItem(customId?: string): LineItem {
   return {
-    id: generateId(),
+    id: customId ?? generateId(),
     description: '',
     hsCode: '',
     quantity: '',
@@ -103,7 +103,8 @@ export function createEmptyLineItem(): LineItem {
   };
 }
 
-export function createEmptyDraft(): TradeDocumentDraft {
+export function createEmptyDraft(options?: {deterministic?: boolean}): TradeDocumentDraft {
+  const deterministic = Boolean(options?.deterministic);
   return {
     logoDataUrl: null,
     exporter: {
@@ -128,7 +129,7 @@ export function createEmptyDraft(): TradeDocumentDraft {
         'proforma-invoice': generateDocNumber('PI'),
         'packing-list': generateDocNumber('PL'),
       },
-      issueDate: getTodayIso(),
+      issueDate: deterministic ? '' : getTodayIso(),
       currency: 'USD',
       incoterm: 'FOB',
       namedPlace: '',
@@ -139,7 +140,7 @@ export function createEmptyDraft(): TradeDocumentDraft {
       vesselOrFlight: '',
       notes: '',
     },
-    items: [createEmptyLineItem()],
+    items: [createEmptyLineItem(deterministic ? 'item-initial-1' : undefined)],
     freight: '',
     insurance: '',
     bank: {
