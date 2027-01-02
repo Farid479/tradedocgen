@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#1E293B" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="#0F172A" />
+  <rect width="1200" height="630" fill="url(#grid)" opacity="0.55" />
+
+  <!-- Top accent stripe -->
+  <rect x="0" y="0" width="1200" height="8" fill="#10B981" />
+
+  <!-- Outer subtle frame -->
+  <rect x="44" y="44" width="1112" height="542" rx="12" stroke="#334155" stroke-width="1.5" fill="none" />
+
+  <!-- Brand mark (matching Header logo) -->
+  <g transform="translate(88, 96)">
+    <rect width="64" height="64" rx="14" fill="#10B981" />
+    <path d="M19.5 17H37L45.5 25.5V47H19.5V17Z" stroke="#0F172A" stroke-width="4" stroke-linejoin="round" />
+    <path d="M36.5 17V26H45.5" stroke="#0F172A" stroke-width="4" stroke-linejoin="round" />
+    <path d="M26 33H39M26 40H34.5" stroke="#0F172A" stroke-width="4" stroke-linecap="round" />
+  </g>
+
+  <text
+    x="174"
+    y="139"
+    fill="#FFFFFF"
+    font-family="'Plus Jakarta Sans', 'Public Sans', 'Inter', Arial, sans-serif"
+    font-size="40"
+    font-weight="700"
+    letter-spacing="-0.02em"
+  >
+    TradeDocGen
+  </text>
+
+  <!-- Subtle eyebrow -->
+  <text
+    x="88"
+    y="238"
+    fill="#10B981"
+    font-family="'IBM Plex Mono', 'Courier New', monospace"
+    font-size="20"
+    font-weight="600"
+    letter-spacing="0.06em"
+  >
+    100% FREE · NO ACCOUNT REQUIRED · GLOBAL B2B TRADE TOOLS
+  </text>
+
+  <!-- Main headline -->
+  <text
+    x="88"
+    y="314"
+    fill="#FFFFFF"
+    font-family="'Plus Jakarta Sans', 'Public Sans', 'Inter', Arial, sans-serif"
+    font-size="54"
+    font-weight="700"
+    letter-spacing="-0.025em"
+  >
+    Free Global Trade Document
+  </text>
+  <text
+    x="88"
+    y="380"
+    fill="#FFFFFF"
+    font-family="'Plus Jakarta Sans', 'Public Sans', 'Inter', Arial, sans-serif"
+    font-size="54"
+    font-weight="700"
+    letter-spacing="-0.025em"
+  >
+    Generator &amp; Export-Import
+  </text>
+  <text
+    x="88"
+    y="446"
+    fill="#10B981"
+    font-family="'Plus Jakarta Sans', 'Public Sans', 'Inter', Arial, sans-serif"
+    font-size="54"
+    font-weight="700"
+    letter-spacing="-0.025em"
+  >
+    Calculators
+  </text>
+
+  <!-- Decorative right-side schematic globe & document card -->
+  <g transform="translate(888, 178)" opacity="0.92">
+    <rect x="0" y="0" width="224" height="278" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.5" />
+    <rect x="24" y="28" width="90" height="10" rx="5" fill="#10B981" />
+    <rect x="24" y="52" width="176" height="8" rx="4" fill="#475569" />
+    <rect x="24" y="72" width="136" height="8" rx="4" fill="#334155" />
+    <line x1="24" y1="102" x2="200" y2="102" stroke="#334155" stroke-width="1.5" />
+    <rect x="24" y="122" width="176" height="24" rx="4" fill="#0F172A" stroke="#334155" stroke-width="1" />
+    <rect x="24" y="158" width="176" height="24" rx="4" fill="#0F172A" stroke="#334155" stroke-width="1" />
+    <rect x="24" y="194" width="176" height="24" rx="4" fill="#0F172A" stroke="#334155" stroke-width="1" />
+    <line x1="24" y1="236" x2="200" y2="236" stroke="#334155" stroke-width="1.5" />
+    <rect x="116" y="248" width="84" height="12" rx="4" fill="#10B981" />
+  </g>
+
+  <!-- Footer bar -->
+  <line x1="88" y1="506" x2="1112" y2="506" stroke="#334155" stroke-width="1.5" />
+  <text
+    x="88"
+    y="546"
+    fill="#CBD5E1"
+    font-family="'Public Sans', 'Inter', Arial, sans-serif"
+    font-size="22"
+    font-weight="500"
+  >
+    Commercial Invoice  ·  Proforma Invoice  ·  Packing List  ·  CBM  ·  Landed Cost
+  </text>
+  <text
+    x="1112"
+    y="546"
+    text-anchor="end"
+    fill="#10B981"
+    font-family="'IBM Plex Mono', 'Courier New', monospace"
+    font-size="22"
+    font-weight="600"
+  >
+    tradedocgen.com
+  </text>
+</svg>

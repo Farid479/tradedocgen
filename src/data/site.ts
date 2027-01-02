@@ -37,6 +37,9 @@ export interface BlogCategory {
   slug: string;
   name: string;
   description: string;
+  overview: string;
+  keyTopics: string[];
+  recommendedTool: {label: string; to: string};
 }
 
 export const BLOG_CATEGORIES: BlogCategory[] = [
@@ -44,31 +47,85 @@ export const BLOG_CATEGORIES: BlogCategory[] = [
     slug: 'export',
     name: 'Export',
     description: 'Documentation checklists, commercial invoicing, and export compliance fundamentals.',
+    overview:
+      'Export guides cover the paperwork, valuation checks, and pre-shipment workflows required to dispatch goods smoothly across borders between any countries worldwide. Learn how to keep Commercial Invoices, Proforma Invoices, and Packing Lists aligned before handing cargo to your carrier.',
+    keyTopics: [
+      'Commercial Invoice vs. Proforma Invoice preparation',
+      'Packing List carton counts, net/gross weights, and CBM matching',
+      'Exporter details, tax IDs, and named place Incoterms 2020 compliance',
+      'Pre-shipment document checks to prevent customs holds',
+    ],
+    recommendedTool: {label: 'Open Document Generator', to: '/'},
   },
   {
     slug: 'import',
     name: 'Import',
     description: 'Customs clearance preparation, landed cost planning, and supplier documentation checks.',
+    overview:
+      'Import guides help buyers, sourcing teams, and importers estimate total shipment costs accurately and prepare clean clearance paperwork before cargo arrives at the destination port. Compare FOB versus CIF duty bases and review supplier documents for discrepancies early.',
+    keyTopics: [
+      'Calculating total and per-unit landed cost before placing orders',
+      'Reviewing supplier Proforma and Commercial Invoices prior to payment',
+      'Preparing Bill of Lading, Packing List, and invoice sets for customs brokers',
+      'Planning for local port handling, clearance fees, and import VAT/GST',
+    ],
+    recommendedTool: {label: 'Open Landed Cost Calculator', to: '/landed-cost-calculator'},
   },
   {
     slug: 'logistics-shipping',
     name: 'Logistics & Shipping',
     description: 'CBM calculations, container load planning, air chargeable weight, and sea freight workflows.',
+    overview:
+      'Logistics and shipping guides explain how ocean and air freight volume, weight, and container utilization directly affect freight quotes. Use practical formulas to estimate CBM for LCL shipments, chargeable weight for air cargo, and approximate 20ft, 40ft, and 40HC fill rates.',
+    keyTopics: [
+      'Exact CBM volume formulas for metric (cm, m) and imperial (inch) cartons',
+      'Air freight volumetric weight using editable divisors (default 6000)',
+      'Comparing actual gross weight vs. volumetric chargeable weight',
+      'Planning practical 20ft, 40ft, and 40HC container capacities',
+    ],
+    recommendedTool: {label: 'Open CBM Calculator', to: '/cbm-calculator'},
   },
   {
     slug: 'trade-finance',
     name: 'Trade Finance',
     description: 'Letters of Credit, TT wire transfers, payment risk comparisons, and supply chain finance.',
+    overview:
+      'Trade finance guides compare international B2B payment terms so exporters and importers can balance cash flow, bank fees, and counterparty risk. Understand how documentary compliance affects payouts under Letters of Credit versus Telegraphic Transfers (T/T).',
+    keyTopics: [
+      'Irrevocable Letter of Credit (L/C) at sight vs. T/T wire transfers',
+      'Common split terms such as 30% advance / 70% against Bill of Lading',
+      'Avoiding bank document discrepancies on invoices and packing lists',
+      'Requesting optional supply chain finance quotes for cross-border orders',
+    ],
+    recommendedTool: {label: 'Get Trade Finance Quotes', to: '/get-quotes'},
   },
   {
     slug: 'customs-hs-codes',
     name: 'Customs & HS Codes',
     description: 'Harmonized System classification basics, duty calculation bases, and valuation rules.',
+    overview:
+      'Customs and HS code guides break down how the World Customs Organization Harmonized System classifies internationally traded products and how customs authorities assess duties and taxes. Verify 6-digit global headings alongside 8–10 digit destination tariff codes before shipping.',
+    keyTopics: [
+      'Structure of 6-digit WCO HS codes vs. 8–10 digit destination tariffs (HTS, TARIC)',
+      'How CIF and FOB customs valuation bases affect estimated duty amounts',
+      'Writing accurate, specific goods descriptions on Commercial Invoices',
+      'Common classification and valuation mistakes that trigger clearance delays',
+    ],
+    recommendedTool: {label: 'Open Landed Cost Calculator', to: '/landed-cost-calculator'},
   },
   {
     slug: 'incoterms',
     name: 'Incoterms',
     description: 'Practical guides to Incoterms 2020 rules, risk transfer points, and freight responsibilities.',
+    overview:
+      'Incoterms guides explain all 11 ICC Incoterms 2020 rules in plain language so buyers and sellers clearly agree on delivery obligations, freight cost allocation, export/import clearance, and the exact named port or place where transport risk transfers.',
+    keyTopics: [
+      'Rules for any mode of transport (EXW, FCA, CPT, CIP, DAP, DPU, DDP)',
+      'Sea and inland waterway rules (FAS, FOB, CFR, CIF)',
+      'Why pairing every Incoterms 2020 rule with a specific named place matters',
+      'Aligning invoice pricing, freight, and insurance with the agreed term',
+    ],
+    recommendedTool: {label: 'Open Document Generator', to: '/'},
   },
 ];
 

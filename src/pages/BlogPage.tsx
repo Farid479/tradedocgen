@@ -164,6 +164,42 @@ export function BlogPage({categorySlug}: {categorySlug?: string}) {
         })}
       </nav>
 
+      {/* Descriptive Category Overview (always present in static HTML for readers & crawlers) */}
+      {activeCategory && (
+        <section
+          aria-label={`About ${activeCategory.name} trade guides`}
+          className="mt-8 rounded-lg border border-slate-200 bg-slate-50 p-6 sm:p-7"
+        >
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+            <div className="lg:col-span-7">
+              <h2 className="font-display text-lg font-semibold text-slate-900">
+                Overview: {activeCategory.name}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                {activeCategory.overview}
+              </p>
+              <Link
+                to={activeCategory.recommendedTool.to}
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:underline"
+              >
+                {activeCategory.recommendedTool.label}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="lg:col-span-5">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Key Trade Topics Covered
+              </h3>
+              <ul className="mt-2.5 space-y-1.5 text-sm text-slate-700 list-disc pl-5">
+                {activeCategory.keyTopics.map((topic) => (
+                  <li key={topic}>{topic}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Featured Article */}
       {featuredArticle && (
         <article className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 items-stretch rounded-lg border border-slate-200 bg-white overflow-hidden">
